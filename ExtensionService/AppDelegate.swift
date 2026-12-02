@@ -517,6 +517,7 @@ enum CLSMessageType {
     case completionLimitReached
     case byokLimitedReached
     case monthlyAICreditsLimitReached
+    case usageBudgetReached
     case other
     
     var summary: String {
@@ -529,6 +530,8 @@ enum CLSMessageType {
             return "BYOK Limit Reached"
         case .monthlyAICreditsLimitReached:
             return "Monthly AI Credits Limit Reached"
+        case .usageBudgetReached:
+            return "Copilot Usage Budget Reached"
         case .other:
             return "CLS Error"
         }
@@ -552,6 +555,8 @@ func getCLSMessageSummary(_ message: String) -> CLSMessage {
         messageType = .byokLimitedReached
     } else if message.contains("You've used your monthly AI Credits") {
         messageType = .monthlyAICreditsLimitReached
+    } else if message.contains("You've reached your Copilot usage budget") {
+        messageType = .usageBudgetReached
     } else {
         messageType = .other
     }

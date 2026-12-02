@@ -16,6 +16,7 @@ struct ModelPickerButton: NSViewRepresentable {
     func makeNSView(context: Context) -> NSView {
         let container = ModelPickerContainerView(fontScale: fontScale)
         container.translatesAutoresizingMaskIntoConstraints = false
+        container.setAccessibilityElement(false)
 
         let button = ClickThroughButton()
         button.title = ""
@@ -26,6 +27,7 @@ struct ModelPickerButton: NSViewRepresentable {
         button.action = #selector(Coordinator.buttonClicked(_:))
         button.translatesAutoresizingMaskIntoConstraints = false
         button.wantsLayer = true
+        updateAccessibility(of: button)
 
         let titleLabel = NSTextField(labelWithString: "")
         titleLabel.isEditable = false
@@ -106,6 +108,7 @@ struct ModelPickerButton: NSViewRepresentable {
               let chevronView = context.coordinator.chevronView
         else { return }
 
+        updateAccessibility(of: button)
         let font = NSFont.systemFont(ofSize: 13 * fontScale)
         let baseName = modelDisplayName
         let effort = currentEffort
@@ -175,6 +178,13 @@ struct ModelPickerButton: NSViewRepresentable {
             currentCache: currentCache,
             fontScale: fontScale
         )
+    }
+
+    private func updateAccessibility(of button: NSButton) {
+        button.setAccessibilityElement(true)
+        button.setAccessibilityLabel(NSLocalizedString("Model", comment: "Chat model picker"))
+        button.setAccessibilityValue(selectedModelLabel)
+        button.setAccessibilityChildren([])
     }
 
     private var modelDisplayName: String {

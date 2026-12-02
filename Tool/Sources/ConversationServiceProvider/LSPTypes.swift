@@ -78,21 +78,24 @@ public struct CopilotModelCapabilitiesSupports: Codable, Equatable {
 }
 
 public struct CopilotModelBilling: Codable, Equatable, Hashable {
-    public let isPremium: Bool
-    public let multiplier: Float
+    public let isPremium: Bool?
+    public let multiplier: Float?
+    public let discountPercent: Float?
     public let tokenBasedBillingEnabled: Bool?
     public let tokenPrices: CopilotModelBillingTokenPrices?
     public let promo: CopilotModelBillingPromo?
 
     public init(
-        isPremium: Bool,
-        multiplier: Float,
+        isPremium: Bool? = nil,
+        multiplier: Float? = nil,
+        discountPercent: Float? = nil,
         tokenBasedBillingEnabled: Bool? = nil,
         tokenPrices: CopilotModelBillingTokenPrices? = nil,
         promo: CopilotModelBillingPromo? = nil
     ) {
         self.isPremium = isPremium
         self.multiplier = multiplier
+        self.discountPercent = discountPercent
         self.tokenBasedBillingEnabled = tokenBasedBillingEnabled
         self.tokenPrices = tokenPrices
         self.promo = promo

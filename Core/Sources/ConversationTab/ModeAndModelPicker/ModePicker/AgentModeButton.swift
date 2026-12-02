@@ -44,6 +44,7 @@ struct AgentModeButton: NSViewRepresentable {
     func makeNSView(context: Context) -> NSView {
         let containerView = NSView()
         containerView.translatesAutoresizingMaskIntoConstraints = false
+        containerView.setAccessibilityElement(false)
 
         let button = ClickThroughButton()
         button.title = ""
@@ -53,6 +54,7 @@ struct AgentModeButton: NSViewRepresentable {
         button.target = context.coordinator
         button.action = #selector(Coordinator.buttonClicked(_:))
         button.translatesAutoresizingMaskIntoConstraints = false
+        updateAccessibility(of: button)
 
         // Create icon for agent mode
         let iconImageView = NSImageView()
@@ -147,6 +149,7 @@ struct AgentModeButton: NSViewRepresentable {
               let chevronView = context.coordinator.chevronView,
               let stackView = context.coordinator.stackView else { return }
 
+        updateAccessibility(of: button)
         titleLabel.stringValue = title
         titleLabel.font = NSFont.systemFont(ofSize: 12 * fontScale)
         context.coordinator.chatMode = chatMode
@@ -225,6 +228,20 @@ struct AgentModeButton: NSViewRepresentable {
         button.wantsLayer = true
         button.layer?.cornerRadius = 10 * fontScale
         button.layer?.cornerCurve = .continuous
+    }
+
+    private func updateAccessibility(of button: NSButton) {
+        let selection = isSelected ? 1 : 0
+        let selectionChanged = (button.accessibilityValue() as? Int) != selection
+        button.setAccessibilityElement(true)
+        button.setAccessibilityRole(.radioButton)
+        button.setAccessibilityLabel(title)
+        button.setAccessibilitySelected(isSelected)
+        button.setAccessibilityValue(selection)
+        button.setAccessibilityChildren([])
+        if selectionChanged, button.window != nil {
+            NSAccessibility.post(element: button, notification: .valueChanged)
+        }
     }
 
     func makeCoordinator() -> Coordinator {

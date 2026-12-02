@@ -114,6 +114,7 @@ public struct VisionMenuView: View {
                 .scaledFont(size: 11, weight: .semibold)
         }
         .buttonStyle(HoverButtonStyle(padding: 0))
+        .accessibilityLabel("Add images")
         .help("Attach images")
         .cornerRadius(6)
         .alert(

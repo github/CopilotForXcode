@@ -1047,9 +1047,13 @@ public final class ChatService: ChatServiceType, ObservableObject {
                     )
                     await memory.appendMessage(errorMessage)
 
-                    // TBB messages mention "AI Credits" or "additional overages" — no fallback for TBB
-                    let isTBB = !isBYOK && (CLSError.message.contains("AI Credits") || CLSError.message.contains("additional overages"))
-                    if !isTBB,
+                    // TBB and Copilot Access budget messages have no included-credit fallback model.
+                    let isTBBOrBudget = !isBYOK && (
+                        CLSError.message.contains("AI Credits") ||
+                        CLSError.message.contains("additional overages") ||
+                        CLSError.message.contains("usage budget")
+                    )
+                    if !isTBBOrBudget,
                        let lastUserRequest,
                        let currentUserPlan = await Status.shared.currentUserPlan(),
                        currentUserPlan != "free" {

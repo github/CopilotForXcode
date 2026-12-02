@@ -54,26 +54,49 @@ public struct QuotaSnapshot: Codable, Equatable, Hashable {
 }
 
 public struct GitHubCopilotQuotaInfo: Codable, Equatable, Hashable {
+    public static let accessPlan = "access_pay_as_you_go"
+
+    public static func isAccessPlan(_ copilotPlan: String?) -> Bool {
+        copilotPlan == accessPlan
+    }
+
+    public static func isOrgPlan(_ copilotPlan: String?) -> Bool {
+        copilotPlan == "business" || copilotPlan == "enterprise" || copilotPlan == accessPlan
+    }
+
+    public static func isPaidIndividualPlan(_ copilotPlan: String?) -> Bool {
+        copilotPlan == "individual" || copilotPlan == "individual_pro" || copilotPlan == "individual_max"
+    }
+
     public var chat: QuotaSnapshot
     public var completions: QuotaSnapshot
     public var premiumInteractions: QuotaSnapshot?
     public var resetDate: String
-    public var resetDateUtc: String? // CB/CE User only
+    public var resetDateUtc: String? // Org plan (CB/CE/Access) users only
     public var copilotPlan: String
     public var tokenBasedBillingEnabled: Bool?
     public var canUpgradePlan: Bool?
 
     public var isFreeUser: Bool { copilotPlan == "free" }
-    public var isUpgradePlanAllowed: Bool { canUpgradePlan ?? true }
-    public var isTokenBasedBilling: Bool { tokenBasedBillingEnabled == true }
-    public var isCBCE: Bool { copilotPlan == "business" || copilotPlan == "enterprise" }
-    public var isCBCEUnlimited: Bool { isCBCE && (premiumInteractions?.unlimited ?? false) }
-    public var isPaidIndividual: Bool {
-        copilotPlan == "individual" || copilotPlan == "individual_pro" || copilotPlan == "individual_max"
+    public var isAccessUser: Bool { Self.isAccessPlan(copilotPlan) }
+    public var isOrgPlan: Bool { Self.isOrgPlan(copilotPlan) }
+    public var isOrgPlanUnlimited: Bool { isOrgPlan && (premiumInteractions?.unlimited ?? false) }
+    public var isUpgradePlanAllowed: Bool {
+        if isOrgPlan { return false }
+        if let canUpgradePlan { return canUpgradePlan }
+        switch copilotPlan {
+        case "free", "individual": return true
+        case "individual_pro": return isTokenBasedBilling
+        default: return false
+        }
     }
+    public var isTokenBasedBilling: Bool { tokenBasedBillingEnabled == true }
+    public var isCBCE: Bool { isOrgPlan }
+    public var isCBCEUnlimited: Bool { isOrgPlanUnlimited }
+    public var isPaidIndividual: Bool { Self.isPaidIndividualPlan(copilotPlan) }
     public var overagePermitted: Bool { premiumInteractions?.overagePermitted ?? false }
 
-    /// Human-readable plan name (e.g. "Copilot Pro Plan").
+    /// Human-readable plan name (e.g. "Copilot Pro Plan", "Copilot Access").
     public var planDisplayName: String {
         switch copilotPlan {
         case "free": return "Copilot Free Plan"
@@ -82,6 +105,7 @@ public struct GitHubCopilotQuotaInfo: Codable, Equatable, Hashable {
         case "individual_max": return "Copilot Max Plan"
         case "business": return "Copilot Business Plan"
         case "enterprise": return "Copilot Enterprise Plan"
+        case Self.accessPlan: return "Copilot Access"
         default: return "Copilot Plan"
         }
     }
@@ -110,9 +134,9 @@ public struct GitHubCopilotQuotaInfo: Codable, Equatable, Hashable {
 // MARK: - Shared formatting
 
 public enum QuotaFormatting {
-    public static let upgradePlanURL = "https://aka.ms/github-copilot-upgrade-plan"
-    public static let manageOverageURL = "https://aka.ms/github-copilot-manage-overage"
-    public static let settingsURL = "https://aka.ms/github-copilot-settings"
+    public static let upgradePlanURL = "https://github.com/github-copilot/upgrade?utm_source=xcode"
+    public static let manageOverageURL = "https://github.com/settings/billing/budgets?utm_source=xcode"
+    public static let settingsURL = "https://github.com/settings/copilot/features?utm_source=xcode"
 
     /// Formats a percentage as "12% used" / "12.3% used".
     public static func formatUsedPercentage(_ used: Float) -> String {

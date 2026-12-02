@@ -9,8 +9,8 @@ public class QuotaView: NSView {
     private let quotaInfo: GitHubCopilotQuotaInfo
 
     private var isFreeUser: Bool { quotaInfo.isFreeUser }
-    private var isCBCE: Bool { quotaInfo.isCBCE }
-    private var isCBCEUnlimited: Bool { quotaInfo.isCBCEUnlimited }
+    private var isOrgPlan: Bool { quotaInfo.isOrgPlan }
+    private var isOrgPlanUnlimited: Bool { quotaInfo.isOrgPlanUnlimited }
     private var tokenBasedBillingEnabled: Bool { quotaInfo.isTokenBasedBilling }
     private var isPaidIndividualUser: Bool { quotaInfo.isPaidIndividual }
     private var canUpgradePlan: Bool { quotaInfo.isUpgradePlanAllowed }
@@ -60,10 +60,10 @@ public class QuotaView: NSView {
         let (upsellView, upsellHeight) = createUpsellView()
         return ViewComponents(
             titleContainer: createTitleContainer(),
-            progressViews: isCBCEUnlimited ? [] : createProgressViews(),
+            progressViews: isOrgPlanUnlimited ? [] : createProgressViews(),
             statusMessageLabel: createStatusMessageLabel(),
-            unlimitedMessageLabel: isCBCEUnlimited ? createUnlimitedMessageLabel() : nil,
-            refreshTextLabel: (isCBCE && !isCBCEUnlimited) ? createRefreshTextLabel() : nil,
+            unlimitedMessageLabel: isOrgPlanUnlimited ? createUnlimitedMessageLabel() : nil,
+            refreshTextLabel: (isOrgPlan && !isOrgPlanUnlimited) ? createRefreshTextLabel() : nil,
             resetTextLabel: createResetTextLabel(),
             upsellView: upsellView,
             upsellHeight: upsellHeight
@@ -72,14 +72,14 @@ public class QuotaView: NSView {
 
     private func addSubviewsToHierarchy(_ components: ViewComponents) {
         addSubview(components.titleContainer)
-        if isCBCEUnlimited {
+        if isOrgPlanUnlimited {
             if let label = components.unlimitedMessageLabel {
                 addSubview(label)
             }
             return
         }
         components.progressViews.forEach { addSubview($0) }
-        if isCBCE, let refreshLabel = components.refreshTextLabel {
+        if isOrgPlan, let refreshLabel = components.refreshTextLabel {
             if quotaInfo.premiumInteractions != nil {
                 addSubview(components.statusMessageLabel)
             }
@@ -89,7 +89,7 @@ public class QuotaView: NSView {
                 addSubview(components.statusMessageLabel)
             }
             addSubview(components.resetTextLabel)
-            if !(isCBCE || (isFreeUser && isFreeQuotaRemaining)) {
+            if !(isOrgPlan || (isFreeUser && isFreeQuotaRemaining)) {
                 addSubview(components.upsellView)
             }
         }
@@ -168,7 +168,8 @@ extension QuotaView {
             items.append((chatTitle, quotaInfo.chat))
         } else if tokenBasedBillingEnabled {
             if let premiumInteractions = quotaInfo.premiumInteractions {
-                items.append(("Included Credits", premiumInteractions))
+                let title = isOrgPlan ? "Monthly Limit" : "Included Credits"
+                items.append((title, premiumInteractions))
             }
         } else {
             // Original billing
@@ -631,7 +632,7 @@ extension QuotaView {
             lastAnchorView = components.statusMessageLabel
         }
 
-        if isCBCE || (isFreeUser && isFreeQuotaRemaining) {
+        if isOrgPlan || (isFreeUser && isFreeQuotaRemaining) {
             constraints.append(lastAnchorView.bottomAnchor.constraint(equalTo: bottomAnchor))
             return constraints
         }

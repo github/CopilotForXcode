@@ -334,7 +334,8 @@ let package = Package(
         .testTarget(
             name: "GitHubCopilotServiceTests",
             dependencies: ["GitHubCopilotService",
-                           "ConversationServiceProvider"]
+                           "ConversationServiceProvider",
+                           "Status"]
         ),
 
         // MARK: - ChatAPI

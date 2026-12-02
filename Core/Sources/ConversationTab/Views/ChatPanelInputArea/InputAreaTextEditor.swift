@@ -489,6 +489,7 @@ struct InputAreaTextEditor: View {
             makeContextFileNameView(url: ref.url, isCurrentEditor: true, selection: ref.selection)
             
             Toggle("", isOn: $isCurrentEditorContextEnabled)
+                .accessibilityLabel(Text("Include current file as context"))
                 .toggleStyle(SwitchToggleStyle(tint: .blue))
                 .controlSize(.mini)
                 .frame(width: 34)

@@ -1,6 +1,7 @@
 import AppKit
 import HostAppActivator
 import Persist
+import Status
 
 // MARK: - Search Field View for Menu
 
@@ -381,6 +382,9 @@ struct ModelPickerMenu {
     }
 
     private func resolvedMultiplierText(for model: LLMModel) -> String {
+        if model.isAutoModel {
+            return ModelMenuItemFormatter.getMultiplierText(for: model)
+        }
         if model.supportsReasoningEffortLevel {
             let effort = AppState.shared.effectiveReasoningEffort(for: model)
             return ModelMenuItemFormatter.getMultiplierText(for: model, reasoningEffort: effort)
@@ -420,7 +424,7 @@ private class ModelPickerMenuActions: NSObject {
     }
 
     @objc func addPremiumModels() {
-        if let url = URL(string: "https://aka.ms/github-copilot-upgrade-plan") {
+        if let url = URL(string: QuotaFormatting.upgradePlanURL) {
             NSWorkspace.shared.open(url)
         }
     }

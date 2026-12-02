@@ -385,7 +385,7 @@ private extension AppDelegate {
     
     @objc func openUpSellLink() {
         Task {
-            if let url = URL(string: "https://aka.ms/github-copilot-settings") {
+            if let url = URL(string: "https://github.com/settings/billing/summary?utm_source=xcode") {
                 NSWorkspace.shared.open(url)
             }
         }

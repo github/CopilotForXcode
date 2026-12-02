@@ -75,14 +75,21 @@ public struct ModelMenuItemFormatter {
     
     /// Gets the trailing text for a model menu item.
     /// - BYOK models: provider name
+    /// - Auto model: "<N>% discount" when available, otherwise "Variable"
     /// - Copilot models with token-based billing: "<context window> [· <thinking effort>] · <price category>"
     /// - Copilot models without token-based billing: "<multiplier>x"
-    /// - Auto model: "Variable"
     public static func getMultiplierText(for model: LLMModel, reasoningEffort: String? = nil) -> String {
         if let providerName = model.providerName, !providerName.isEmpty {
             return providerName
         }
         if model.isAutoModel {
+            if let percent = model.billing?.discountPercent,
+               percent.isFinite, percent > 0, percent <= 100 {
+                let formatted = percent.truncatingRemainder(dividingBy: 1) == 0
+                    ? String(format: "%.0f", percent)
+                    : String(format: "%.1f", percent)
+                return "\(formatted)% discount"
+            }
             return "Variable"
         }
         if model.billing?.tokenBasedBillingEnabled == true {

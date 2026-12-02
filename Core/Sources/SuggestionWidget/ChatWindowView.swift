@@ -409,10 +409,10 @@ struct ChatBar: View {
             statusObserver.quotaInfo
         }
 
-        /// Static icon for unlimited business/enterprise; everyone else gets a dynamic pie chart.
+        /// Static icon for unlimited org plans (business/enterprise/access); everyone else gets a dynamic pie chart.
         private var usesStaticIcon: Bool {
             guard let info = quotaInfo else { return true }
-            return info.isCBCEUnlimited
+            return info.isOrgPlanUnlimited
         }
 
         /// Free plan uses chat percentRemaining; other plans use premiumInteractions.

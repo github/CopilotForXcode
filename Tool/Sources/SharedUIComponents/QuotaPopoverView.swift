@@ -11,7 +11,7 @@ public struct QuotaPopoverView: View {
     }
 
     private var isUnlimited: Bool {
-        quotaInfo?.isCBCEUnlimited == true
+        quotaInfo?.isOrgPlanUnlimited == true
     }
 
     public var body: some View {
@@ -54,7 +54,7 @@ public struct QuotaPopoverView: View {
 
     @ViewBuilder
     private func quotaContent(_ info: GitHubCopilotQuotaInfo) -> some View {
-        if info.isCBCEUnlimited {
+        if info.isOrgPlanUnlimited {
             Text("You have no monthly limit on AI credits usage set by your organization.")
                 .font(.system(size: 12))
                 .foregroundColor(.secondary)
@@ -67,11 +67,11 @@ public struct QuotaPopoverView: View {
 
             if !info.isFreeUser {
                 let overagePermitted = info.overagePermitted
-                let isNonTBBPaid = !info.isTokenBasedBilling && !info.isCBCE
+                let isNonTBBPaid = !info.isTokenBasedBilling && !info.isOrgPlan
                 let overageLabel: String = isNonTBBPaid
                     ? (overagePermitted ? "Additional paid premium requests enabled." : "Additional paid premium requests disabled.")
                     : (overagePermitted ? "Additional usage enabled" : "Additional usage not enabled")
-                let overageTooltip: String = info.isCBCE
+                let overageTooltip: String = info.isOrgPlan
                     ? (overagePermitted
                         ? "Usage will continue until limits are reset."
                         : "Usage will pause if the monthly usage limit is reached. Request additional usage from your administrator.")
@@ -90,7 +90,7 @@ public struct QuotaPopoverView: View {
                 }
             }
 
-            if !info.isCBCE, shouldShowQuotaButtons(info) {
+            if !info.isOrgPlan, shouldShowQuotaButtons(info) {
                 quotaButtons(info)
             }
         }
@@ -226,11 +226,11 @@ public struct QuotaPopoverView: View {
 
     private func buildQuotaItems(_ info: GitHubCopilotQuotaInfo) -> [QuotaItem] {
         var items: [QuotaItem] = []
-        let showInfoIcon = info.isTokenBasedBilling && !info.isFreeUser && !info.isCBCE
+        let showInfoIcon = info.isTokenBasedBilling && !info.isFreeUser && !info.isOrgPlan
         let tightResetSpacing = !info.isFreeUser
         let creditsTooltip = "AI credits included with your plan, reset monthly. Enable additional usage to continue with pay-as-you-go credits once you run out of your included usage."
 
-        if info.isCBCE {
+        if info.isOrgPlan {
             if let premium = info.premiumInteractions {
                 items.append(makeQuotaItem(
                     title: "Monthly Limit",
