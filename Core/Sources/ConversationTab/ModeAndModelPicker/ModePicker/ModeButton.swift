@@ -28,5 +28,8 @@ public struct ModeButton: View {
                 )
         }
         .buttonStyle(PlainButtonStyle())
+        .accessibilityLabel(Text(title))
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
+        .accessibilityValue(isSelected ? Text("Selected") : Text("Not selected"))
     }
 }

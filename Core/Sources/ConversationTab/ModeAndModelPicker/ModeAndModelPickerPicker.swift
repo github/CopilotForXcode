@@ -229,13 +229,17 @@ struct ModeAndModelPicker: View {
                     try? launchHostAppToolsSettings(currentAgentSubMode: currentSubMode)
                 }) {
                     mcpIcon.foregroundColor(.primary.opacity(0.85))
+                        .accessibilityHidden(true)
                 }
                 .buttonStyle(HoverButtonStyle(padding: 0))
+                .accessibilityLabel(Text("Configure tools"))
                 .help("Configure your MCP server")
             } else {
                 // Non-interactive view that looks like a button but only shows tooltip
                 mcpIcon.foregroundColor(Color(nsColor: .tertiaryLabelColor))
                     .padding(0)
+                    .accessibilityLabel(Text("Configure tools"))
+                    .accessibilityValue(Text("Unavailable"))
                     .help("MCP servers are disabled by org policy. Contact your admin.")
             }
         }

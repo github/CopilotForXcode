@@ -108,8 +108,30 @@ public struct BYOKListModelsParams: Codable, Equatable, Hashable {
     }
 }
 
+private struct LossyDecodable<T: Decodable>: Decodable {
+    let value: T?
+
+    init(from decoder: Decoder) {
+        self.value = try? T(from: decoder)
+    }
+}
+
 public struct BYOKListModelsResponse: Codable, Equatable, Hashable {
     public let models: [BYOKModelInfo]
+
+    public init(models: [BYOKModelInfo]) {
+        self.models = models
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case models
+    }
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        let decoded = try container.decode([LossyDecodable<BYOKModelInfo>].self, forKey: .models)
+        self.models = decoded.compactMap(\.value)
+    }
 }
 
 public struct BYOKSaveApiKeyParams: Codable, Equatable, Hashable {
@@ -158,4 +180,18 @@ public struct BYOKApiKeyInfo: Codable, Equatable, Hashable {
 
 public struct BYOKListApiKeysResponse: Codable, Equatable, Hashable {
     public let apiKeys: [BYOKApiKeyInfo]
+
+    public init(apiKeys: [BYOKApiKeyInfo]) {
+        self.apiKeys = apiKeys
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case apiKeys
+    }
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        let decoded = try container.decode([LossyDecodable<BYOKApiKeyInfo>].self, forKey: .apiKeys)
+        self.apiKeys = decoded.compactMap(\.value)
+    }
 }

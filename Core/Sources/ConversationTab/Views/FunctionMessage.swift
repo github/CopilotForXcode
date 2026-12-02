@@ -5,6 +5,7 @@ import SharedUIComponents
 import ComposableArchitecture
 import ChatTab
 import GitHubCopilotService
+import Status
 
 struct FunctionMessage: View {
     let text: String
@@ -16,16 +17,24 @@ struct FunctionMessage: View {
         text.contains("30-day free trial")
     }
 
-    private var isOrgUser: Bool {
+    private var isOrgAdminMessage: Bool {
         text.contains("reach out to your organization's Copilot admin")
     }
-    
+
+    private var isAccessBudgetMessage: Bool {
+        text.contains("Copilot usage budget")
+    }
+
     private var isBYOKUser: Bool {
         text.contains("You've reached your quota limit for your BYOK model")
     }
 
     private var isTBBMessage: Bool {
-        text.contains("AI Credits") || text.contains("additional overages")
+        text.contains("AI Credits") || text.contains("additional overages") || isAccessBudgetMessage
+    }
+
+    private var isLegacyOrgUser: Bool {
+        !isTBBMessage && isOrgAdminMessage
     }
 
     private var switchToFallbackModelText: String {
@@ -39,25 +48,26 @@ struct FunctionMessage: View {
     }
 
     private var quotaActionButtons: [(title: String, urlString: String, isProminent: Bool)] {
+        guard !isOrgAdminMessage else { return [] }
         let lower = text.lowercased()
         let hasEnableOverage = lower.contains("enable additional overages")
         let hasIncreaseBudget = lower.contains("increase budget")
         let hasOverage = hasEnableOverage || hasIncreaseBudget
         var buttons: [(String, String, Bool)] = []
         if hasEnableOverage {
-            buttons.append(("Enable Additional Overage", "https://aka.ms/github-copilot-manage-overage", true))
+            buttons.append(("Enable Additional Overage", QuotaFormatting.manageOverageURL, true))
         }
         if hasIncreaseBudget {
-            buttons.append(("Increase Budget", "https://aka.ms/github-copilot-manage-overage", true))
+            buttons.append(("Increase Budget", QuotaFormatting.manageOverageURL, true))
         }
         if lower.contains("upgrade your plan") {
-            buttons.append(("Upgrade Plan", "https://aka.ms/github-copilot-upgrade-plan", !hasOverage))
+            buttons.append(("Upgrade Plan", QuotaFormatting.upgradePlanURL, !hasOverage))
         }
         return buttons
     }
 
     private var errorContent: Text {
-        switch (isFreePlanUser, isOrgUser, isBYOKUser) {
+        switch (isFreePlanUser, isLegacyOrgUser, isBYOKUser) {
         case (true, _, _):
             return Text("Monthly message limit reached. Upgrade to Copilot Pro (30-day free trial) or wait for your limit to reset.")
 
@@ -110,7 +120,7 @@ struct FunctionMessage: View {
 
             if isFreePlanUser {
                 Button("Update to Copilot Pro") {
-                    if let url = URL(string: "https://aka.ms/github-copilot-upgrade-plan") {
+                    if let url = URL(string: QuotaFormatting.upgradePlanURL) {
                         openURL(url)
                     }
                 }

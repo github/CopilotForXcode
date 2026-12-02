@@ -193,14 +193,28 @@ public class QuotaNotifierImpl: NSObject, QuotaNotifier {
         }
     }
 
-    private func buildWarningActions(
+    internal func buildWarningActions(
         params: QuotaWarningParams,
         quotaInfo: GitHubCopilotQuotaInfo?
     ) -> [WarningAction] {
+        let effectivePlan = params.copilotPlan ?? quotaInfo?.copilotPlan
+        if GitHubCopilotQuotaInfo.isOrgPlan(effectivePlan) {
+            return []
+        }
+
         let overageEnabled = params.premiumInteractions?.overageEnabled
             ?? quotaInfo?.premiumInteractions?.overagePermitted
             ?? false
-        let canUpgrade = params.canUpgradePlan ?? quotaInfo?.isUpgradePlanAllowed ?? true
+        let defaultCanUpgrade: Bool
+        switch effectivePlan {
+        case "free", "individual":
+            defaultCanUpgrade = true
+        case "individual_pro":
+            defaultCanUpgrade = quotaInfo?.isTokenBasedBilling ?? false
+        default:
+            defaultCanUpgrade = false
+        }
+        let canUpgrade = params.canUpgradePlan ?? quotaInfo?.isUpgradePlanAllowed ?? defaultCanUpgrade
 
         let overageAction = WarningAction(
             title: overageEnabled ? "Increase budget" : "Enable additional usage",
@@ -212,7 +226,7 @@ public class QuotaNotifierImpl: NSObject, QuotaNotifier {
         )
 
         var actions: [WarningAction] = []
-        if quotaInfo?.isPaidIndividual ?? false {
+        if GitHubCopilotQuotaInfo.isPaidIndividualPlan(effectivePlan) {
             actions.append(overageAction)
         }
         if canUpgrade {
