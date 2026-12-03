@@ -1,3 +1,5 @@
+import AppKit
+import AppKitExtension
 import XCTest
 
 @testable import SystemUtils
@@ -93,6 +95,51 @@ final class SystemUtilsTests: XCTestCase {
         XCTAssertThrowsError(
             try SystemUtils.executeCommand(path: "/nonexistent/command", arguments: []), 
             "Should throw error for invalid command path"
+        )
+    }
+
+    func test_locateExtensionServiceAppURL() {
+        let extensionURL = URL(
+            fileURLWithPath: "/Applications/GitHub Copilot for Xcode.app/Contents/Applications/GitHub Copilot for Xcode Extension.app"
+        )
+        XCTAssertEqual(
+            NSWorkspace.locateExtensionServiceAppURL(
+                bundleURL: extensionURL,
+                bundleIdentifier: "com.github.CopilotForXcode.ExtensionService",
+                runningExtensionBundleURL: nil,
+                fileExists: { _ in false }
+            ),
+            extensionURL
+        )
+
+        let hostURL = URL(fileURLWithPath: "/Applications/GitHub Copilot for Xcode.app")
+        let embeddedURL = hostURL
+            .appendingPathComponent("Contents/Applications")
+            .appendingPathComponent(NSWorkspace.extensionServiceAppBundleName)
+        XCTAssertEqual(
+            NSWorkspace.locateExtensionServiceAppURL(
+                bundleURL: hostURL,
+                bundleIdentifier: "com.github.CopilotForXcode",
+                runningExtensionBundleURL: nil,
+                fileExists: { $0 == embeddedURL.path }
+            ),
+            embeddedURL
+        )
+
+        let debugHostURL = URL(
+            fileURLWithPath: "/tmp/Build/Products/Debug/GitHub Copilot for Xcode Dev.app"
+        )
+        let siblingURL = URL(
+            fileURLWithPath: "/tmp/Build/Products/Debug/GitHub Copilot for Xcode Extension.app"
+        )
+        XCTAssertEqual(
+            NSWorkspace.locateExtensionServiceAppURL(
+                bundleURL: debugHostURL,
+                bundleIdentifier: "dev.com.github.CopilotForXcode",
+                runningExtensionBundleURL: nil,
+                fileExists: { $0 == siblingURL.path }
+            ),
+            siblingURL
         )
     }
 }

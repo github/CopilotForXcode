@@ -1,6 +1,7 @@
 import SwiftUI
 import Perception
 import SharedUIComponents
+import Toast
 
 struct ChatNoAXPermissionView: View {
     @Environment(\.openURL) private var openURL
@@ -21,18 +22,23 @@ struct ChatNoAXPermissionView: View {
                         .scaledFont(.largeTitle)
                         .multilineTextAlignment(.center)
                     
-                    Text("Please grant accessibility permission for Github Copilot to work with Xcode.")
+                    Text("Please grant accessibility permission for GitHub Copilot to work with Xcode.\nClick below to open Permission Settings and reveal the extension in Finder, then drag it into the settings list.")
                         .scaledFont(.body)
                         .multilineTextAlignment(.center)
                     
-                    HStack{
+                    VStack(spacing: 12) {
                         Button("Open Permission Settings") {
-                            if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility") {
-                                openURL(url)
-                            }
+                            NSWorkspace.openAccessibilityPreferencesAndRevealExtension()
                         }
                         .scaledFont(.body)
                         .buttonStyle(.borderedProminent)
+
+                        Button("View How-to Guide") {
+                            openURL(NSWorkspace.accessibilityTroubleshootingURL)
+                        }
+                        .scaledFont(.body)
+                        .buttonStyle(.borderless)
+                        .foregroundColor(Color(nsColor: .linkColor))
                     }
                     
                     Spacer()

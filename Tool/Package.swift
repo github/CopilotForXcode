@@ -371,7 +371,7 @@ let package = Package(
             name: "SystemUtils",
             dependencies: ["Logger"]
         ),
-        .testTarget(name: "SystemUtilsTests", dependencies: ["SystemUtils"]),
+        .testTarget(name: "SystemUtilsTests", dependencies: ["SystemUtils", "AppKitExtension"]),
         
         // MARK: - AppKitExtension
         

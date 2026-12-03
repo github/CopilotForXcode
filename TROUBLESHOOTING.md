@@ -51,11 +51,53 @@ The accessibility permission is also used to accept suggestions when `tab` is
 pressed.
 
 The accessibility permission is __not__ used to read or write to any
-applications besides Xcode. There are no granular options for the permission,
-but you can audit the usage in this repository: search for `CGEvent` and `AX`*.
+applications besides Xcode. You can audit the usage in this repository: search
+for `CGEvent` and `AX`*.
 
-Enable in System Settings under `Privacy & Security` > `Accessibility` > 
-`GitHub Copilot for Xcode Extension` and turn on the toggle.
+| macOS | Location |
+| :--- | :--- |
+| 27.3+ | System Settings > Privacy & Security > System & App Protection Override |
+| 13 – 27.2 | System Settings > Privacy & Security > Accessibility |
+
+### macOS 27.3 and later
+
+On macOS 27.3+, non-assistive apps must be added manually under `System & App Protection Override`:
+
+1. Click `Open Permission Settings` in the Copilot chat window (or `Accessibility Permission` in Settings) to open `System Settings > Privacy & Security > System & App Protection Override` and automatically reveal the extension app in Finder. Click the `+` button at the bottom of the list (enter your Mac password if prompted).
+
+<p align="center">
+     <img alt="Click the + button in System & App Protection Override" src="./Docs/Images/accessibility-override-step1-click-add.png" width="550" />
+</p>
+
+2. Locate `GitHub Copilot for Xcode Extension` in Finder and drag it into the file selection dialog above.
+   - **Automatic**: Clicking `Open Permission Settings` in Copilot automatically opens Finder with `GitHub Copilot for Xcode Extension` highlighted.
+   - **Manual**: Open **Finder** > **Applications**, right-click **GitHub Copilot for Xcode.app**, choose **Show Package Contents**, and navigate to `Contents/Applications/GitHub Copilot for Xcode Extension` (do **not** select the outer `GitHub Copilot for Xcode.app`).
+
+<p align="center">
+     <img alt="Drag GitHub Copilot for Xcode Extension from Finder into the file picker" src="./Docs/Images/accessibility-override-step2-drag-extension.png" width="550" />
+</p>
+
+3. Verify `GitHub Copilot for Xcode Extension` is selected in the dialog, then click **Add**.
+
+<p align="center">
+     <img alt="Confirm GitHub Copilot for Xcode Extension is selected and click Add" src="./Docs/Images/accessibility-override-step3-confirm-add.png" width="550" />
+</p>
+
+4. When prompted to choose apps to control, click **Override System Protections** (required so `Tab` to accept completions can intercept keyboard events).
+
+<p align="center">
+     <img alt="Click Override System Protections" src="./Docs/Images/accessibility-override-step4-override-protections.png" width="550" />
+</p>
+
+5. Confirm all listed permission items, then click **Allow System & App Protection Override**.
+
+<p align="center">
+     <img alt="Allow all items and click Allow System & App Protection Override" src="./Docs/Images/accessibility-override-step5-allow-all.png" width="450" />
+</p>
+
+### macOS 13 – 27.2
+
+Enable `GitHub Copilot for Xcode Extension` in **System Settings** > **Privacy & Security** > **Accessibility** and turn on the toggle.
 
 ## Background Permission
 
