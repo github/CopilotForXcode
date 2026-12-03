@@ -2,7 +2,7 @@ import ComposableArchitecture
 import Dependencies
 import Foundation
 import SwiftUI
-import AppKitExtension
+@_exported import AppKitExtension
 
 public enum ToastLevel {
     case info

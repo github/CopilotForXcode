@@ -1,6 +1,7 @@
 import ComposableArchitecture
 import SwiftUI
 import SharedUIComponents
+import Toast
 
 struct GeneralSettingsView: View {
     @AppStorage(\.extensionPermissionShown) var extensionPermissionShown: Bool
@@ -70,9 +71,15 @@ struct GeneralSettingsView: View {
             )
             Divider()
             SettingsLink(
-                url: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility",
+                action: {
+                    if store.isAccessibilityPermissionGranted == .granted {
+                        NSWorkspace.openAccessibilityPreferences()
+                    } else {
+                        NSWorkspace.openAccessibilityPreferencesAndRevealExtension()
+                    }
+                },
                 title: "Accessibility Permission",
-                subtitle: accessibilityPermissionSubtitle,
+                subtitle: Text(accessibilityPermissionSubtitle),
                 badge: store.isAccessibilityPermissionGranted == .notGranted ?
                     .init(
                         text: "Not Granted",

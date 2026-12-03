@@ -363,11 +363,7 @@ private extension AppDelegate {
     }
 
     @objc func openAXStatusLink() {
-        Task {
-            if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility") {
-                NSWorkspace.shared.open(url)
-            }
-        }
+        NSWorkspace.openAccessibilityPreferencesAndRevealExtension()
     }
 
     @objc func openExtensionStatusLink() {
