@@ -314,8 +314,9 @@ class ModelPickerDetailPanel: NSPanel {
         case "none": return "No reasoning applied"
         case "low": return "Faster responses with less reasoning"
         case "medium": return "Balanced reasoning and speed"
-        case "high": return "Maximum reasoning depth"
-        case "xhigh": return "Maximum reasoning depth but slower"
+        case "high": return "Great reasoning depth but slower"
+        case "xhigh": return "Highest reasoning depth but slowest"
+        case "max": return "Maximum capability with no constraints"
         default: return ""
         }
     }

@@ -688,9 +688,7 @@ public final class GitHubCopilotService:
                                               workspaceFolder: workspaceFolder,
                                               workspaceFolders: workspaceFolders,
                                               ignoredSkills: ignoredSkills,
-                                              model: model,
-                                              modelProviderName: modelProviderName,
-                                              modelInfo: (model != nil || reasoningEffort != nil)
+                                              modelInfo: (model != nil || modelProviderName != nil || reasoningEffort != nil)
                                                   ? ConversationModelInfo(
                                                       id: model,
                                                       providerName: modelProviderName,
@@ -735,15 +733,17 @@ public final class GitHubCopilotService:
                                           textDocument: activeDoc,
                                           ignoredSkills: ignoredSkills,
                                           references: references.map { Reference.from($0) },
-                                          model: model,
-                                          modelProviderName: modelProviderName,
                                           workspaceFolder: workspaceFolder,
                                           workspaceFolders: workspaceFolders,
                                           chatMode: agentMode ? "Agent" : nil,
                                           customChatModeId: customChatModeId,
                                           needToolCallConfirmation: true)
-            if model != nil || reasoningEffort != nil {
-                params.modelInfo = ConversationModelInfo(id: model, providerName: modelProviderName, reasoningEffort: reasoningEffort)
+            if model != nil || modelProviderName != nil || reasoningEffort != nil {
+                params.modelInfo = ConversationModelInfo(
+                    id: model,
+                    providerName: modelProviderName,
+                    reasoningEffort: reasoningEffort
+                )
             }
             return try await sendRequest(
                 GitHubCopilotRequest.CreateTurn(params: params))

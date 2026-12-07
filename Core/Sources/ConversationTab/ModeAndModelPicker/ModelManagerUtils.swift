@@ -213,7 +213,7 @@ public extension CopilotModelManager {
         return LLMs.filter(
             { $0.scopes.contains(scope) }
         ).map {
-            $0.toLLMModel(familyOverride: $0.isChatFallback ? $0.id : nil)
+            $0.toLLMModel()
         }
     }
 
@@ -364,10 +364,10 @@ public extension LLMModel {
 extension CopilotModel {
     var isAutoModel: Bool { modelName == "Auto" }
 
-    func toLLMModel(familyOverride: String? = nil) -> LLMModel {
+    func toLLMModel() -> LLMModel {
         LLMModel(
             modelName: modelName,
-            modelFamily: familyOverride ?? modelFamily,
+            modelFamily: modelFamily,
             id: id,
             vendor: vendor,
             billing: billing,

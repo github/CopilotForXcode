@@ -741,16 +741,13 @@ struct Chat {
                 )
                 state.typedMessage = ""
                 
-                let selectedModel = AppState.shared.getSelectedModel()
-                let selectedModelFamily = selectedModel?.modelFamily ?? CopilotModelManager.getDefaultChatModel(
+                let selectedModel = AppState.shared.getSelectedModel() ?? CopilotModelManager.getDefaultChatModel(
                     scope: AppState.shared.modelScope()
-                )?.modelFamily
+                )
                 let reasoningEffort = selectedModel.flatMap { AppState.shared.effectiveReasoningEffort(for: $0) }
                 let agentMode = AppState.shared.isAgentModeEnabled()
                 let selectedAgentSubMode = AppState.shared.getSelectedAgentSubMode()
-                let shouldAttachImages = selectedModel?.supportVision ?? CopilotModelManager.getDefaultChatModel(
-                    scope: AppState.shared.modelScope()
-                )?.supportVision ?? false
+                let shouldAttachImages = selectedModel?.supportVision ?? false
                 let attachedImages: [ImageReference] = shouldAttachImages ? state.attachedImages : []
 
                 let references = state.attachedReferences
@@ -780,7 +777,7 @@ struct Chat {
                             contentImageReferences: attachedImages,
                             skillSet: skillSet,
                             references: references,
-                            model: selectedModelFamily,
+                            model: selectedModel?.id,
                             modelProviderName: selectedModel?.providerName,
                             reasoningEffort: reasoningEffort,
                             agentMode: agentMode,
@@ -822,10 +819,9 @@ struct Chat {
                     isCurrentEditorContextEnabled: enableCurrentEditorContext
                 )
                 
-                let selectedModel = AppState.shared.getSelectedModel()
-                let selectedModelFamily = selectedModel?.modelFamily ?? CopilotModelManager.getDefaultChatModel(
+                let selectedModel = AppState.shared.getSelectedModel() ?? CopilotModelManager.getDefaultChatModel(
                     scope: AppState.shared.modelScope()
-                )?.modelFamily
+                )
                 let references = state.attachedReferences
                 let agentMode = AppState.shared.isAgentModeEnabled()
                 let selectedAgentSubMode = AppState.shared.getSelectedAgentSubMode()
@@ -840,7 +836,7 @@ struct Chat {
                             content: message,
                             skillSet: skillSet,
                             references: references,
-                            model: selectedModelFamily,
+                            model: selectedModel?.id,
                             modelProviderName: selectedModel?.providerName,
                             reasoningEffort: selectedModel.flatMap { AppState.shared.effectiveReasoningEffort(for: $0) },
                             agentMode: agentMode,
@@ -1331,10 +1327,9 @@ struct Chat {
                 
                 let skillSet = state.buildSkillSet(isCurrentEditorContextEnabled: enableCurrentEditorContext)
                 let references: [ConversationAttachedReference] = [.file(.init(url: issue.fileURL))]
-                let selectedModel = AppState.shared.getSelectedModel()
-                let selectedModelFamily = selectedModel?.modelFamily ?? CopilotModelManager.getDefaultChatModel(
+                let selectedModel = AppState.shared.getSelectedModel() ?? CopilotModelManager.getDefaultChatModel(
                     scope: AppState.shared.modelScope()
-                )?.modelFamily
+                )
                 let agentMode = AppState.shared.isAgentModeEnabled()
                 // TODO: if we need to switch to agent mode or keep the current mode
                 let selectedAgentSubMode = AppState.shared.getSelectedAgentSubMode()
@@ -1345,7 +1340,7 @@ struct Chat {
                         content: message,
                         skillSet: skillSet,
                         references: references,
-                        model: selectedModelFamily,
+                        model: selectedModel?.id,
                         modelProviderName: selectedModel?.providerName,
                         reasoningEffort: selectedModel.flatMap { AppState.shared.effectiveReasoningEffort(for: $0) },
                         agentMode: agentMode,
