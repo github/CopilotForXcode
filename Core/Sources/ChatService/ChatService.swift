@@ -606,14 +606,16 @@ public final class ChatService: ChatServiceType, ObservableObject {
         {
             // TODO: clean up contents for resend message
             activeRequestId = nil
+            let isModelOverridden = model != nil
             try await send(
                 id,
                 content: lastUserRequest.content,
                 contentImages: lastUserRequest.contentImages,
                 skillSet: skillSet,
                 references: lastUserRequest.references ?? [],
-                model: model != nil ? model : lastUserRequest.model,
-                modelProviderName: modelProviderName,
+                model: model ?? lastUserRequest.model,
+                modelProviderName: isModelOverridden ? modelProviderName : (modelProviderName ?? lastUserRequest.modelProviderName),
+                reasoningEffort: isModelOverridden ? nil : lastUserRequest.reasoningEffort,
                 agentMode: lastUserRequest.agentMode,
                 customChatModeId: lastUserRequest.customChatModeId,
                 userLanguage: lastUserRequest.userLanguage,
