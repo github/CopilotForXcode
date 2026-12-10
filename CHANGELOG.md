@@ -5,6 +5,20 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 0.52.0 - December 10, 2026
+### Added
+- Support for the Copilot Access organization plan across quota views, usage warnings, and monthly budget notifications.
+- Confirmation prompt with target URLs and session-scoped auto-approval for the webpage fetch tool in Agent mode.
+- Discount percentage display for the Auto model in the model picker when available.
+
+### Changed
+- Opening Accessibility settings now reveals `GitHub Copilot for Xcode Extension.app` in Finder for easier drag-and-drop setup, with a link to the macOS 27.3+ setup guide.
+- Added accessibility metadata for chat controls, including mode and model pickers, context toggles, and disclaimer links.
+- Updated the Copilot language server from 1.523.3 to 1.574.3.
+
+### Fixed
+- Fixed broken `aka.ms` help and settings links by replacing them with direct GitHub URLs.
+
 ## 0.51.0 - August 12, 2026
 ### Added
 - Support for Kimi K3 through the updated Copilot language server.
